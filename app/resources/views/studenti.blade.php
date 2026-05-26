@@ -307,6 +307,23 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+        .sidebar-content {
+            position: relative;
+        }
+        .sidebar-loader {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .sidebar-loader .table-spinner {
+            width: 40px;
+            height: 40px;
+        }
     </style>
 
     <table>
@@ -344,6 +361,10 @@
             <div class="sidebar-header">
                 <h2>Modifica Studente</h2>
                 <button class="sidebar-close" id="sidebar-close">✕</button>
+            </div>
+
+            <div id="sidebar-loader" class="sidebar-loader" aria-hidden="true">
+                <div class="table-spinner" role="status" aria-label="Caricamento"></div>
             </div>
 
             <form id="edit-studente-form" class="sidebar-form">
@@ -385,7 +406,7 @@
         </div>
     </div>
 
-    <script src="{{ url('/js/studenti-snippet-json.js') }}"></script>
+    <script src="{{ url('/js/studenti-snippet-json.js') }}?v=2"></script>
     <!-- <script src="{{ url('/js/studenti-snippet.js') }}"></script> -->
 
 </body>
