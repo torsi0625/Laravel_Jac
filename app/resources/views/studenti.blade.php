@@ -7,8 +7,41 @@
     <title>Elenco Studenti</title>
     <style>
         body {
-            padding: 20px;
+            margin: 0;
+            padding: 20px 20px 20px 240px;
             font-family: Arial, sans-serif;
+        }
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 100%;
+            background: #fff;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            padding: 20px;
+            z-index: 900;
+        }
+        .side-menu h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+            font-weight: bold;
+            text-transform: lowercase;
+        }
+        .side-menu a {
+            display: block;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .side-menu a:hover,
+        .side-menu a.active {
+            background-color: #2196F3;
+            color: #fff;
         }
         .button-container {
             margin-bottom: 20px;
@@ -263,6 +296,8 @@
     </style>
 </head>
 <body>
+    @include('partials.side-menu')
+
     <h1>Elenco Studenti</h1>
     
     
@@ -307,6 +342,23 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+        .sidebar-content {
+            position: relative;
+        }
+        .sidebar-loader {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .sidebar-loader .table-spinner {
+            width: 40px;
+            height: 40px;
+        }
     </style>
 
     <table>
@@ -344,6 +396,10 @@
             <div class="sidebar-header">
                 <h2>Modifica Studente</h2>
                 <button class="sidebar-close" id="sidebar-close">✕</button>
+            </div>
+
+            <div id="sidebar-loader" class="sidebar-loader" aria-hidden="true">
+                <div class="table-spinner" role="status" aria-label="Caricamento"></div>
             </div>
 
             <form id="edit-studente-form" class="sidebar-form">
@@ -385,7 +441,7 @@
         </div>
     </div>
 
-    <script src="{{ url('/js/studenti-snippet-json.js') }}"></script>
+    <script src="{{ url('/js/studenti-snippet-json.js') }}?v=2"></script>
     <!-- <script src="{{ url('/js/studenti-snippet.js') }}"></script> -->
 
 </body>

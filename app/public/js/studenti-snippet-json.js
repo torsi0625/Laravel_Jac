@@ -1,3 +1,4 @@
+console.log('studenti-snippet-json loaded');
 document.addEventListener('DOMContentLoaded', function () {
 	var tbody = document.getElementById('data-tbody');
 	var form = document.getElementById('search-studenti-form');
@@ -143,9 +144,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		var editBtn = e.target.closest('.action-link.edit');
 		var viewBtn = e.target.closest('.action-link.view');
 		var deleteBtn = e.target.closest('.action-link.delete');
-		if (editBtn) { e.preventDefault(); var parts = (editBtn.getAttribute('href')||'').split('/'); openSidebar(parts[parts.length-1], 'edit'); return; }
-		if (viewBtn) { e.preventDefault(); var parts = (viewBtn.getAttribute('href')||'').split('/'); openSidebar(parts[parts.length-1], 'view'); return; }
-		if (deleteBtn) { e.preventDefault(); var m = deleteBtn.getAttribute('data-matricola'); openConfirmModal(m); return; }
+		if (editBtn) { console.log('click: edit button detected'); e.preventDefault(); var parts = (editBtn.getAttribute('href')||'').split('/'); openSidebar(parts[parts.length-1], 'edit'); return; }
+		if (viewBtn) { console.log('click: view button detected'); e.preventDefault(); var parts = (viewBtn.getAttribute('href')||'').split('/'); openSidebar(parts[parts.length-1], 'view'); return; }
+		if (deleteBtn) { console.log('click: delete button detected'); e.preventDefault(); var m = deleteBtn.getAttribute('data-matricola'); openConfirmModal(m); return; }
 	});
 
 	// open create sidebar
@@ -190,7 +191,55 @@ document.addEventListener('DOMContentLoaded', function () {
 			});
 	});
 
+	function getSidebarLoader() {
+		return document.getElementById('sidebar-loader');
+	}
+
+	function showSidebarLoader() {
+		var loader = getSidebarLoader();
+		if (loader) {
+			console.log('showSidebarLoader: showing loader element');
+			loader.style.display = 'flex';
+			loader.style.visibility = 'visible';
+			loader.style.pointerEvents = 'auto';
+			loader.setAttribute('aria-hidden', 'false');
+		}
+		if (sidebar) {
+			sidebar.classList.add('open');
+			sidebar.setAttribute('aria-hidden','false');
+		}
+		// hide the form content until data arrives
+		try {
+			if (editForm) editForm.style.display = 'none';
+		} catch (e) { console.warn('showSidebarLoader: cannot hide editForm', e); }
+	}
+
+	function hideSidebarLoader() {
+		var loader = getSidebarLoader();
+		if (!loader) {
+			// fallback: try class selector
+			loader = document.querySelector('.sidebar-loader');
+		}
+		if (loader) {
+			console.log('hideSidebarLoader: hiding loader element');
+			try {
+				loader.style.display = 'none';
+				loader.style.visibility = 'hidden';
+				loader.style.pointerEvents = 'none';
+				loader.setAttribute('aria-hidden', 'true');
+			} catch (e) { console.warn('hideSidebarLoader: failed to alter loader styles', e); }
+		}
+		if (sidebar) {
+			sidebar.classList.remove('loading');
+		}
+		// show the form content when data is ready
+		try {
+			if (editForm) editForm.style.display = '';
+		} catch (e) { console.warn('hideSidebarLoader: cannot show editForm', e); }
+	}
+
 	function openSidebar(matricola, mode) {
+		console.log('openSidebar called', matricola, mode);
 		mode = mode || 'edit';
 		if (!sidebar) return;
 		var matricolaGroup = document.getElementById('matricola-group');
@@ -211,9 +260,15 @@ document.addEventListener('DOMContentLoaded', function () {
 			return;
 		}
 
+		// open sidebar immediately and show loader
+		sidebar.classList.add('open');
+		sidebar.setAttribute('aria-hidden','false');
+		showSidebarLoader();
+
 		// fetch student data for view/edit
 		fetchJson('/api/studente/' + encodeURIComponent(matricola), { headers: { 'Accept': 'application/json' } })
 			.then(function (data) {
+				hideSidebarLoader();
 				if (editForm) editForm.setAttribute('data-mode', mode === 'view' ? 'view' : 'edit');
 				document.getElementById('edit-matricola').value = data.matricola || '';
 				document.getElementById('edit-nome').value = data.nome || '';
@@ -236,7 +291,6 @@ document.addEventListener('DOMContentLoaded', function () {
 					if (matricolaGroup) matricolaGroup.style.display = '';
 				}
 
-				sidebar.classList.add('open'); sidebar.setAttribute('aria-hidden','false');
 				// focus first editable field or close button
 				setTimeout(function () {
 					if (mode === 'view') {
@@ -247,10 +301,11 @@ document.addEventListener('DOMContentLoaded', function () {
 					}
 				}, 50);
 			})
-			.catch(function (err) { console.error('Errore caricamento studente:', err); alert('Impossibile caricare i dati dello studente'); });
+			.catch(function (err) { hideSidebarLoader(); console.error('Errore caricamento studente:', err); alert('Impossibile caricare i dati dello studente'); closeSidebar(); });
 	}
 
 	function closeSidebar() {
+		hideSidebarLoader();
 		if (!sidebar) return;
 		// if focus is inside sidebar, blur it to avoid aria-hidden accessibility warning
 		try {
