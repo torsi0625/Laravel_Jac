@@ -7,8 +7,41 @@
     <title>Elenco Studenti</title>
     <style>
         body {
-            padding: 20px;
+            margin: 0;
+            padding: 20px 20px 20px 240px;
             font-family: Arial, sans-serif;
+        }
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 100%;
+            background: #fff;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            padding: 20px;
+            z-index: 900;
+        }
+        .side-menu h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+            font-weight: bold;
+            text-transform: lowercase;
+        }
+        .side-menu a {
+            display: block;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .side-menu a:hover,
+        .side-menu a.active {
+            background-color: #2196F3;
+            color: #fff;
         }
         .button-container {
             margin-bottom: 20px;
@@ -263,6 +296,8 @@
     </style>
 </head>
 <body>
+    @include('partials.side-menu')
+
     <h1>Elenco Studenti</h1>
     
     
